@@ -66,6 +66,18 @@ Handlebars.registerHelper("atsText", function (value: unknown) {
   return text;
 });
 
+// Keep in sync with "projectTitle" in resume-core/generate-pdf.js: repository
+// slugs ("AutoML-Lab-Automated-Model-Training-Pipeline", "Main-DocMind-AI")
+// print as words, without a leading or trailing "Main" marker.
+Handlebars.registerHelper("projectTitle", function (value: unknown) {
+  const raw = String(value || "").trim();
+  if (!/^[\w.]+([-_][\w.]+)+$/.test(raw)) return raw;
+  const words = raw.split(/[-_]+/).filter(Boolean);
+  while (words.length > 1 && /^main$/i.test(words[0])) words.shift();
+  while (words.length > 1 && /^main$/i.test(words[words.length - 1])) words.pop();
+  return words.join(" ");
+});
+
 // ATS wants "City, Country" spelled out, but resume.json stores ISO codes.
 const COUNTRY_NAMES: Record<string, string> = {
   LK: "Sri Lanka",
