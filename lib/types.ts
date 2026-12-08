@@ -133,6 +133,13 @@ export interface EducationItem {
   endDate: string;
   score: string;
   courses: string[];
+  /** Per-subject grades, e.g. GCE A/L results: Accounting B, Economics C. */
+  results?: SubjectResult[];
+}
+
+export interface SubjectResult {
+  subject: string;
+  grade: string;
 }
 
 export interface CertificateItem {

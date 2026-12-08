@@ -139,6 +139,12 @@ export function renderTemplatePreview(
       }
     : { ...data, projects: includedProjects };
   optimizedData.basics = { ...data.basics, hideDeclaration: isDeclarationHidden(data.basics) };
+  optimizedData.education = (data.education || []).map((edu) => ({
+    ...edu,
+    results: (edu.results || [])
+      .map((row) => ({ subject: row.subject.trim(), grade: row.grade.trim() }))
+      .filter((row) => row.subject),
+  }));
   return template(optimizedData).replace(
     /<!--\s*INLINE_STYLES\s*-->/,
     () => `<style>${stylesCss}</style>`
