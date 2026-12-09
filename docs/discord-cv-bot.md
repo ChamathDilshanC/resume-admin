@@ -6,8 +6,18 @@
 
 Use this bot to generate your CV from your Discord server and get the PDF back as the bot's reply.
 
-- `/cv` with no options gives the general-purpose CV: no headline, and no closing declaration unless your saved resume turns it on.
+- `/cv` with no options gives the general-purpose CV for any job: no headline, no company name and no closing declaration. The role and company saved in resume-admin are **not** used unless you ask for them with `use_saved`.
 - `/cv role:"Associate Software Engineer" company:"Acme" job_description:"…" template:Apex private:true` gives a CV tailored to that job, for this request only.
+- Each option works on its own:
+
+  | Option | Left blank | Set |
+  |---|---|---|
+  | `role` | No headline | The headline, and the declaration is shown |
+  | `company` | Declaration says "…serve in your esteemed organization" | Declaration says "…serve at <company>" |
+  | `declaration` | Shown with a role, hidden without | `Show` or `Hide`, whatever the role |
+  | `use_saved` | Blanks mean none | A blank role or company is filled from resume-admin |
+  | `job_description` | Projects in saved order | The projects and bullets most relevant to the post come first |
+  | `template` | Your saved template | That template, for this CV only |
 - To tailor to a posted job, right-click any job post in a channel and choose **Apps → Generate tailored CV**. The bot reads the post (including link previews), uses Gemini to extract the role and company, and tailors the CV to that post.
 
 The request never changes `resume-data`, the Drive PDF, or the WhatsApp, Telegram or webhook deliveries.
@@ -104,6 +114,7 @@ To test it, run `/cv` in `#resume-updates`. A general-purpose PDF should arrive 
 | Symptom | Cause |
 |---|---|
 | The portal won't save the endpoint URL. | `DISCORD_PUBLIC_KEY` is missing or wrong, or the deployment with the variable isn't live yet. |
+| A new option, such as `declaration`, is missing in Discord. | The commands were registered before the option existed. Run `npm run discord:register` again. |
 | "This bot only generates CVs for its owner." | Your user ID isn't in `DISCORD_ALLOWED_USER_IDS`. |
 | "The CV bot isn't configured yet." | `DISCORD_RELAY_KEY` or the GitHub token is missing in Vercel. |
 | "Couldn't start generating your CV." | The workflow dispatch failed: check the token's Actions permission and the Vercel logs. |

@@ -23,6 +23,8 @@ export interface RelayRequest {
   company: string;
   jobDescription: string;
   template: string;
+  declaration: "" | "show" | "hide";
+  useSaved: boolean;
   expiresAt: number;
 }
 

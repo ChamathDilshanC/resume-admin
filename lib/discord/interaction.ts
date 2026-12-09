@@ -18,6 +18,11 @@ export const TEMPLATE_CHOICES = [
   { name: "Ultra", value: "ultra" },
 ] as const;
 
+export const DECLARATION_CHOICES = [
+  { name: "Show (generic wording if no company)", value: "show" },
+  { name: "Hide", value: "hide" },
+] as const;
+
 export const LIMITS = { role: 120, company: 160, jobDescription: 12_000, commandJobDescription: 4_000 } as const;
 
 // Guild (0) and bot DM (1) contexts, installed to a server (0).
@@ -27,11 +32,11 @@ export const COMMANDS = [
   {
     name: CV_COMMAND,
     type: 1,
-    description: "Generate your CV as a PDF. Leave everything blank for a general-purpose CV.",
+    description: "Generate your CV as a PDF. Blank role/company = a general-purpose CV for any job.",
     ...CONTEXTS,
     options: [
-      { type: 3, name: "role", description: "Target role / headline, e.g. Software Engineer", max_length: LIMITS.role },
-      { type: 3, name: "company", description: "Company named in the closing declaration", max_length: LIMITS.company },
+      { type: 3, name: "role", description: "Headline, e.g. Software Engineer. Blank = no headline", max_length: LIMITS.role },
+      { type: 3, name: "company", description: "Named in the declaration. Blank = generic wording", max_length: LIMITS.company },
       {
         type: 3,
         name: "job_description",
@@ -39,6 +44,13 @@ export const COMMANDS = [
         max_length: LIMITS.commandJobDescription,
       },
       { type: 3, name: "template", description: "Template for this CV only (default: your saved one)", choices: TEMPLATE_CHOICES },
+      {
+        type: 3,
+        name: "declaration",
+        description: "Closing declaration (default: shown with a role, hidden without)",
+        choices: DECLARATION_CHOICES,
+      },
+      { type: 5, name: "use_saved", description: "Fill a blank role/company from the ones saved in resume-admin" },
       { type: 5, name: "private", description: "Only you can see the reply" },
     ],
   },
@@ -52,6 +64,10 @@ export interface CvRequest {
   company: string;
   jobDescription: string;
   template: string;
+  /** "" = auto (shown with a role, hidden without), "show" or "hide". */
+  declaration: "" | "show" | "hide";
+  /** false: blanks mean none (general-purpose); true: blanks use saved values. */
+  useSaved: boolean;
   ephemeral: boolean;
 }
 
@@ -101,6 +117,10 @@ export function parseCvRequest(interaction: Interaction): { ok: true; request: C
     if (template && !TEMPLATE_CHOICES.some((choice) => choice.value === template)) {
       return { ok: false, error: "Unknown template." };
     }
+    const declaration = typeof options.declaration === "string" ? options.declaration : "";
+    if (declaration !== "" && declaration !== "show" && declaration !== "hide") {
+      return { ok: false, error: "Unknown declaration choice." };
+    }
     return {
       ok: true,
       request: {
@@ -109,6 +129,8 @@ export function parseCvRequest(interaction: Interaction): { ok: true; request: C
         company: singleLine(options.company, LIMITS.company),
         jobDescription: multiLine(options.job_description, LIMITS.jobDescription),
         template,
+        declaration,
+        useSaved: options.use_saved === true,
         ephemeral: options.private === true,
       },
     };
@@ -118,16 +140,19 @@ export function parseCvRequest(interaction: Interaction): { ok: true; request: C
     if (jobDescription.length < 20) {
       return { ok: false, error: "That message has no job post text to tailor the CV to." };
     }
-    return { ok: true, request: { kind: "message", role: "", company: "", jobDescription, template: "", ephemeral: false } };
+    return {
+      ok: true,
+      request: { kind: "message", role: "", company: "", jobDescription, template: "", declaration: "", useSaved: false, ephemeral: false },
+    };
   }
   return { ok: false, error: "Unknown command." };
 }
 
-export function describeTarget({ role, company }: { role: string; company: string }): string {
+export function describeTarget({ role, company, useSaved = false }: { role: string; company: string; useSaved?: boolean }): string {
   if (role && company) return `CV for ${role} at ${company}`;
   if (role) return `CV for ${role}`;
   if (company) return `CV for ${company}`;
-  return "general-purpose CV";
+  return useSaved ? "CV with your saved role" : "general-purpose CV";
 }
 
 export function ephemeralMessage(content: string) {
