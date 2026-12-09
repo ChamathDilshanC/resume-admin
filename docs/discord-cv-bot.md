@@ -16,13 +16,13 @@ The request never changes `resume-data`, the Drive PDF, or the WhatsApp, Telegra
 
 ```mermaid
 flowchart TB
-    U(["You in Discord"]) -->|"/cv … or Apps → Generate tailored CV"| I["Signed interaction"]
+    U(["You in Discord"]) -->|"/cv … or<br/>Apps → Generate tailored CV"| I["Signed interaction"]
     I --> A{"resume-admin<br/>signature valid and<br/>user allowlisted?"}
     A -- no --> N["401 / ephemeral 'owner only'"]
     A -- yes --> T["Deferred reply: thinking… (under 3 s)"]
     T --> B["after(): message command → Gemini role + company"]
     B --> S["Seal: AES-256-GCM (DISCORD_RELAY_KEY)"]
-    S -->|"workflow_dispatch(request_id, payload)"| W["resume-core: generate-discord-resume.yml"]
+    S -->|"workflow_dispatch<br/>(request_id, payload)"| W["resume-core: generate-discord-resume.yml"]
     D[("resume-data")] -->|checkout| W
     W --> V{"payload opens,<br/>not expired,<br/>run id matches?"}
     V -- no --> F["Run fails (nothing sent)"]
