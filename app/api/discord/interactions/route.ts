@@ -38,7 +38,7 @@ async function startGeneration(interaction: { application_id: string; token: str
       // Best effort: without a role the CV is still tailored by the job post.
       ({ role, company } = await extractJobTarget(request.jobDescription).catch(() => ({ role: "", company: "" })));
     }
-    const target = describeTarget({ role, company });
+    const target = describeTarget({ role, company, useSaved: request.useSaved });
     await editOriginalReply(applicationId, token, `🧾 Queued your ${target}…`);
 
     const requestId = randomUUID();
@@ -50,6 +50,8 @@ async function startGeneration(interaction: { application_id: string; token: str
       company,
       jobDescription: request.jobDescription,
       template: request.template,
+      declaration: request.declaration,
+      useSaved: request.useSaved,
       expiresAt: Date.now() + RELAY_TTL_MS,
     };
     await dispatchDiscordCv(requestId, sealRelayPayload(payload, process.env.DISCORD_RELAY_KEY || ""));

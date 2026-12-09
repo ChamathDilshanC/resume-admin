@@ -50,17 +50,22 @@ test("/cv options are cleaned and an empty /cv asks for a general-purpose CV", (
     { name: "company", value: "Acme" },
     { name: "job_description", value: "Line one\r\nLine two" },
     { name: "template", value: "apex-ats" },
+    { name: "declaration", value: "hide" },
+    { name: "use_saved", value: true },
     { name: "private", value: true },
   ] } });
   assert.deepEqual(full, { ok: true, request: {
     kind: "command", role: "Associate Software Engineer", company: "Acme",
-    jobDescription: "Line one\nLine two", template: "apex-ats", ephemeral: true,
+    jobDescription: "Line one\nLine two", template: "apex-ats", declaration: "hide", useSaved: true, ephemeral: true,
   } });
 
+  // Blank role and company: a general-purpose CV, never the saved role.
   const empty = parseCvRequest({ data: { name: "cv", type: 1 } });
   assert.deepEqual(empty, { ok: true, request: {
-    kind: "command", role: "", company: "", jobDescription: "", template: "", ephemeral: false,
+    kind: "command", role: "", company: "", jobDescription: "", template: "", declaration: "", useSaved: false, ephemeral: false,
   } });
+  assert.deepEqual(parseCvRequest({ data: { name: "cv", type: 1, options: [{ name: "declaration", value: "maybe" }] } }),
+    { ok: false, error: "Unknown declaration choice." });
 
   assert.deepEqual(parseCvRequest({ data: { name: "cv", type: 1, options: [{ name: "template", value: "../x" }] } }),
     { ok: false, error: "Unknown template." });

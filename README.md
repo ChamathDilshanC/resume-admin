@@ -54,8 +54,8 @@ endpoint contract, setup, and security boundaries.
 
 You can generate a CV from Discord and get the PDF back as the bot's reply.
 
-- `/cv` with no options gives the general-purpose CV.
-- `/cv role:… company:… job_description:… template:…` gives a CV tailored to that job.
+- `/cv` with no options gives the general-purpose CV for any job: no headline, no company and no declaration. Your saved role and company are only used with `use_saved:true`.
+- `/cv role:… company:… job_description:… template:… declaration:Show|Hide` gives a CV tailored to that job. Each option is independent; for example, a role with no company gives the generic declaration wording.
 - To tailor to a posted job, right-click a job post and choose **Apps → Generate tailored CV**. Gemini extracts the role and company from the post.
 
 `/api/discord/interactions` verifies Discord's signature and only accepts the
