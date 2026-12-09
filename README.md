@@ -48,6 +48,10 @@ endpoint contract, setup, and security boundaries.
 
 ## Discord CV bot
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ChamathDilshanC/DevResume-Automation-Pipeline/main/docs/assets/discord-cv-bot-preview.svg" alt="Discord CV bot: /cv returns the PDF; right-click a job post, then Apps → Generate tailored CV" width="100%" />
+</p>
+
 You can generate a CV from Discord and get the PDF back as the bot's reply.
 
 - `/cv` with no options gives the general-purpose CV.
@@ -61,6 +65,27 @@ request encrypted, because that repository and its logs are public. The workflow
 edits the reply with the PDF. Nothing is saved to `resume-data` or Drive. See
 [`docs/discord-cv-bot.md`](docs/discord-cv-bot.md) for the architecture and
 setup.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor You
+    participant Discord
+    participant Route as /api/discord/interactions
+    participant Gemini
+    participant Actions as resume-core Actions
+
+    You->>Discord: /cv or Apps → Generate tailored CV
+    Discord->>Route: signed interaction
+    Route->>Route: Ed25519 signature + allowlist
+    Route-->>Discord: "thinking…" (deferred, under 3 s)
+    opt job post (message command)
+        Route->>Gemini: post text
+        Gemini-->>Route: role + company
+    end
+    Route->>Actions: workflow_dispatch (sealed with DISCORD_RELAY_KEY)
+    Actions->>Discord: edit the reply with resume.pdf
+```
 
 ## Features
 

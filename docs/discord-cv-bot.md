@@ -1,5 +1,9 @@
 # Discord CV bot
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ChamathDilshanC/DevResume-Automation-Pipeline/main/docs/assets/discord-cv-bot-preview.svg" alt="Discord CV bot preview" width="100%" />
+</p>
+
 Use this bot to generate your CV from your Discord server and get the PDF back as the bot's reply.
 
 - `/cv` with no options gives the general-purpose CV: no headline, and no closing declaration unless your saved resume turns it on.
@@ -9,6 +13,31 @@ Use this bot to generate your CV from your Discord server and get the PDF back a
 The request never changes `resume-data`, the Drive PDF, or the WhatsApp, Telegram or webhook deliveries.
 
 ## Architecture
+
+```mermaid
+flowchart TB
+    U(["You in Discord"]) -->|"/cv … or Apps → Generate tailored CV"| I["Signed interaction"]
+    I --> A{"resume-admin<br/>signature valid and<br/>user allowlisted?"}
+    A -- no --> N["401 / ephemeral 'owner only'"]
+    A -- yes --> T["Deferred reply: thinking… (under 3 s)"]
+    T --> B["after(): message command → Gemini role + company"]
+    B --> S["Seal: AES-256-GCM (DISCORD_RELAY_KEY)"]
+    S -->|"workflow_dispatch(request_id, payload)"| W["resume-core: generate-discord-resume.yml"]
+    D[("resume-data")] -->|checkout| W
+    W --> V{"payload opens,<br/>not expired,<br/>run id matches?"}
+    V -- no --> F["Run fails (nothing sent)"]
+    V -- yes --> G["generate-pdf.js with role · company · post · template"]
+    G -->|ok| P["PATCH reply + resume.pdf ✅"]
+    G -->|error| E["PATCH reply: redacted reason + run link ❌"]
+
+    style A fill:#f5f5f5,stroke:#111827,color:#111827
+    style W fill:#eff6ff,stroke:#1d4ed8,color:#111827
+    style D fill:#fef2f2,stroke:#dc2626,color:#111827
+    style P fill:#dcfce7,stroke:#16a34a,color:#111827
+    style E fill:#fff7ed,stroke:#ea580c,color:#111827
+```
+
+The same flow in detail:
 
 ```
 Discord user
