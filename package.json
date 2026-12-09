@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "node --test lib/discord/discord.test.mts",
+    "discord:register": "node scripts/register-discord-commands.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

@@ -46,6 +46,22 @@ status; browser code never receives the GitHub token or integration secret.
 See [`docs/jobmail-tailored-cv.md`](docs/jobmail-tailored-cv.md) for the
 endpoint contract, setup, and security boundaries.
 
+## Discord CV bot
+
+You can generate a CV from Discord and get the PDF back as the bot's reply.
+
+- `/cv` with no options gives the general-purpose CV.
+- `/cv role:… company:… job_description:… template:…` gives a CV tailored to that job.
+- To tailor to a posted job, right-click a job post and choose **Apps → Generate tailored CV**. Gemini extracts the role and company from the post.
+
+`/api/discord/interactions` verifies Discord's signature and only accepts the
+Discord users listed in `DISCORD_ALLOWED_USER_IDS`. It replies "thinking…" at
+once, then dispatches `resume-core`'s `generate-discord-resume.yml` with the
+request encrypted, because that repository and its logs are public. The workflow
+edits the reply with the PDF. Nothing is saved to `resume-data` or Drive. See
+[`docs/discord-cv-bot.md`](docs/discord-cv-bot.md) for the architecture and
+setup.
+
 ## Features
 
 **Editing surface**
