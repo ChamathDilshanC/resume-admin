@@ -153,7 +153,7 @@ export async function optimizeSummaryForAts(params: {
   jobDescription?: string;
 }): Promise<string> {
   const userPrompt = [
-    `Target Job Title: ${params.label}`,
+    `Target Job Title: ${params.label.trim() || "None (general-purpose CV; do not name a specific role)"}`,
     `Current Summary: ${params.currentSummary}`,
     `Work Evidence: ${params.workContext}`,
     `Project Evidence: ${params.projectContext}`,

@@ -17,11 +17,21 @@ export interface ResumeBasics {
   };
   profiles: { network: string; username: string; url: string }[];
   targetCompany?: string;
+  /** Unset means "follow the target role": hidden when no role is given. */
   hideDeclaration?: boolean;
   includeProfileImage?: boolean;
   /** Used to prioritize supported evidence in AI drafts; never printed. */
   jobDescription?: string;
   includeReferences?: boolean;
+}
+
+/**
+ * Whether the closing declaration is left out of the CV. An explicit choice
+ * wins; otherwise a CV without a target role is treated as a general-purpose
+ * CV and leaves the declaration out.
+ */
+export function isDeclarationHidden(basics: Pick<ResumeBasics, "label" | "hideDeclaration">): boolean {
+  return basics.hideDeclaration ?? !String(basics.label || "").trim();
 }
 
 export interface WorkItem {
@@ -123,6 +133,13 @@ export interface EducationItem {
   endDate: string;
   score: string;
   courses: string[];
+  /** Per-subject grades, e.g. GCE A/L results: Accounting B, Economics C. */
+  results?: SubjectResult[];
+}
+
+export interface SubjectResult {
+  subject: string;
+  grade: string;
 }
 
 export interface CertificateItem {

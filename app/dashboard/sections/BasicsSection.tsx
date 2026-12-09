@@ -4,7 +4,7 @@ import { useState } from "react";
 import { gooeyToast } from "goey-toast";
 import { Field, TextArea, Card, Button, IconButton, SectionHeader } from "@/components/FormControls";
 import { UserIcon, TrashIcon, PlusIcon, SparklesIcon } from "@/components/icons";
-import type { ResumeBasics, ResumeData } from "@/lib/types";
+import { isDeclarationHidden, type ResumeBasics, type ResumeData } from "@/lib/types";
 import { optimizeSummaryAction } from "../actions";
 import { PhotoUploader } from "./PhotoUploader";
 
@@ -30,6 +30,18 @@ export function BasicsSection({
   function set<K extends keyof ResumeBasics>(key: K, value: ResumeBasics[K]) {
     onChange({ ...basics, [key]: value });
   }
+
+  // The declaration follows the target role: clearing the role turns the CV
+  // into a general-purpose one and hides the declaration; adding a role shows
+  // it again. Crossing between "no role" and "a role" drops any earlier manual
+  // choice so the default applies again; the checkbox below can still override.
+  function setLabel(label: string) {
+    const next: ResumeBasics = { ...basics, label };
+    if (Boolean(basics.label.trim()) !== Boolean(label.trim())) delete next.hideDeclaration;
+    onChange(next);
+  }
+
+  const declarationHidden = isDeclarationHidden(basics);
 
   async function handleAiOptimizeSummary() {
     setOptimizing(true);
@@ -67,11 +79,10 @@ export function BasicsSection({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Name" value={basics.name} onChange={(v) => set("name", v)} />
             <Field
-              label="Target role / headline"
+              label="Target role / headline (optional)"
               value={basics.label}
-              onChange={(v) => set("label", v)}
-              placeholder="e.g. Software Engineer"
-              required
+              onChange={setLabel}
+              placeholder="Leave blank for a general-purpose CV"
             />
           </div>
         </Card>
@@ -102,13 +113,19 @@ export function BasicsSection({
           <label className="flex items-center gap-2 text-sm text-gray-600">
             <input
               type="checkbox"
-              checked={basics.hideDeclaration ?? false}
+              checked={declarationHidden}
               onChange={(e) => set("hideDeclaration", e.target.checked)}
               className="h-4 w-4 rounded border-gray-300 text-brand focus:ring-2 focus:ring-brand/15"
             />
             Hide closing declaration
           </label>
-          {!basics.hideDeclaration && (
+          {!basics.label.trim() && (
+            <p className="mt-1.5 text-xs text-gray-400">
+              No target role is set, so this is a general-purpose CV and the declaration is hidden by
+              default. Untick to include it anyway.
+            </p>
+          )}
+          {!declarationHidden && (
             <div className="mt-3">
               <Field
                 label="Target company (optional)"

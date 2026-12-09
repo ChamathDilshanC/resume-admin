@@ -1,5 +1,5 @@
 import Handlebars from "handlebars";
-import type { ResumeData } from "./types";
+import { isDeclarationHidden, type ResumeData } from "./types";
 
 // Keep in sync with the helpers registered in resume-core/generate-pdf.js so
 // the admin preview renders identically to the generated PDF.
@@ -138,6 +138,13 @@ export function renderTemplatePreview(
         references: [],
       }
     : { ...data, projects: includedProjects };
+  optimizedData.basics = { ...data.basics, hideDeclaration: isDeclarationHidden(data.basics) };
+  optimizedData.education = (data.education || []).map((edu) => ({
+    ...edu,
+    results: (edu.results || [])
+      .map((row) => ({ subject: row.subject.trim(), grade: row.grade.trim() }))
+      .filter((row) => row.subject),
+  }));
   return template(optimizedData).replace(
     /<!--\s*INLINE_STYLES\s*-->/,
     () => `<style>${stylesCss}</style>`
